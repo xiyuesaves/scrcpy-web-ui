@@ -64,6 +64,17 @@ const ensureBinExists = () => {
 
 const readIndexHtml = () => fs.readFileSync(INDEX_HTML, "utf-8");
 
+const forceStopLauncher = async () => {
+  try {
+    await execFileAsync(ADB_EXE, ["shell", "am", "force-stop", "com.miui.home"], {
+      windowsHide: true,
+      timeout: 5000,
+    });
+  } catch (e) {
+    console.warn("[force-stop launcher] failed:", e.message);
+  }
+};
+
 const killRunningByPackage = (packageName) => {
   const item = runningList.get(packageName);
   if (!item) return false;
@@ -192,6 +203,7 @@ router.get("/api/launchApp", (ctx) => {
         runningList.delete(pkg);
       }
       console.log(`[scrcpy:${pkg}] exited code=${code}, signal=${signal}`);
+      await forceStopLauncher();
     });
 
     spawn.on("error", (err) => {
