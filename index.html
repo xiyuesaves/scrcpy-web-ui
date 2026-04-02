@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>scrpy-ui</title>
+    <style>
+      :root {
+        --bg: #f6f8fc;
+        --panel: #ffffff;
+        --panel-soft: #f9fbff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #dbe3ef;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --danger: #dc2626;
+        --success: #16a34a;
+        --warning: #b45309;
+        --link: #1d4ed8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      body {
+        padding: 12px;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100%;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        padding: 10px 12px;
+      }
+
+      .status {
+        margin: 0;
+        font-weight: 600;
+      }
+      .status .label {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .status .value {
+        margin-left: 6px;
+      }
+      .value.green {
+        color: var(--success);
+      }
+      .value.red {
+        color: var(--danger);
+      }
+      .value.warning {
+        color: var(--warning);
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 8px;
+        height: 34px;
+        padding: 0 14px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn.secondary {
+        background: #eef3ff;
+        color: #2446a8;
+      }
+
+      .btn.danger {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .layout {
+        min-height: 0;
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr 360px;
+        gap: 12px;
+      }
+
+      fieldset {
+        margin: 0;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        min-width: 0;
+      }
+
+      legend {
+        color: var(--muted);
+        padding: 0 6px;
+      }
+
+      .list-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+        legend {
+          margin: 0 10px;
+        }
+        .search {
+          padding: 10px 0;
+          scrollbar-gutter: stable both-edges;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .list {
+          box-sizing: border-box;
+          padding: 10px 0;
+          margin-top: 0;
+          scrollbar-gutter: stable both-edges;
+        }
+      }
+
+      .search-input,
+      .input,
+      .select {
+        width: 100%;
+        height: 34px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--panel-soft);
+        padding: 0 10px;
+        color: var(--text);
+        outline: none;
+      }
+
+      .search-input:focus,
+      .input:focus,
+      .select:focus {
+        border-color: var(--primary);
+      }
+
+      .list {
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+        overflow: auto;
+        min-height: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .list-item {
+        border: 1px solid var(--border);
+        background: var(--panel-soft);
+        border-radius: 10px;
+        padding: 8px 10px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .list-item:hover {
+        border-color: #c7d6f7;
+        background: #f3f7ff;
+      }
+
+      .item-main {
+        min-width: 0;
+      }
+
+      .item-title {
+        display: block;
+        font-weight: 600;
+        color: var(--link);
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-title:hover {
+        text-decoration: underline;
+      }
+
+      .item-sub {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: #1d4ed8;
+        background: #e0eaff;
+        text-decoration: none;
+      }
+
+      .badge:hover {
+        background: #d6e4ff;
+      }
+
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .form {
+        display: grid;
+        gap: 8px;
+      }
+      .row {
+        display: grid;
+        gap: 4px;
+      }
+
+      .inline {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .msg {
+        margin: 0;
+        min-height: 20px;
+        font-size: 12px;
+      }
+      .msg.ok {
+        color: var(--success);
+      }
+      .msg.err {
+        color: var(--danger);
+      }
+
+      .app-title {
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="topbar">
+        <p class="status">
+          <span class="label">设备状态:</span>
+          <span id="deviceStatus" class="value warning">Checking...</span>
+        </p>
+        <button id="refreshAppListBtn" class="btn secondary" type="button">刷新应用列表</button>
+        <button id="stopAllBtn" class="btn secondary" type="button">关闭全部运行窗口</button>
+      </div>
+
+      <div class="layout">
+        <fieldset class="list-panel">
+          <legend>应用列表（点击启动）</legend>
+          <div class="search">
+            <input id="appSearch" class="search-input" type="text" placeholder="按应用名/包名搜索..." />
+          </div>
+          <ul id="appList" class="list"></ul>
+        </fieldset>
+
+        <fieldset class="list-panel">
+          <legend>运行中（点击关闭）</legend>
+          <div class="search">
+            <input id="runningSearch" class="search-input" type="text" placeholder="按应用名/包名搜索..." />
+          </div>
+          <ul id="runningList" class="list"></ul>
+        </fieldset>
+
+        <div class="side">
+          <fieldset style="display: none">
+            <legend>手动启动</legend>
+            <div class="form">
+              <div class="row">
+                <label for="title">窗口标题（可选）</label>
+                <input id="title" class="input" type="text" placeholder="默认使用包名" />
+              </div>
+              <div class="row">
+                <label for="packageName">包名（必填）</label>
+                <input id="packageName" class="input" type="text" placeholder="com.xxx.xxx" />
+              </div>
+              <button id="launchManualBtn" class="btn" type="button">启动</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>全局默认参数</legend>
+            <div class="form">
+              <div class="inline">
+                <div class="row">
+                  <label for="resolution">分辨率</label>
+                  <input id="resolution" class="input" type="text" value="1224x2712" placeholder="1224x2712" />
+                </div>
+                <div class="row">
+                  <label for="vbr">码率</label>
+                  <input id="vbr" class="input" type="text" value="8M" placeholder="8M / 1024K / 8" />
+                </div>
+              </div>
+              <div class="inline">
+                <div class="row">
+                  <label for="fps">FPS</label>
+                  <input id="fps" class="input" type="text" value="60" placeholder="1-240" />
+                </div>
+                <div class="row">
+                  <label for="vcodec">编码</label>
+                  <select id="vcodec" class="select">
+                    <option value="h264">h264</option>
+                    <option value="h265">h265</option>
+                    <option value="av1">av1</option>
+                  </select>
+                </div>
+              </div>
+              <p class="hint">作为默认参数；如果某应用有单独参数，将优先生效。</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>当前应用参数（按包名保存）</legend>
+            <div class="form">
+              <p id="selectedAppText" class="app-title">未选择应用</p>
+              <div class="row">
+                <label for="appConfigPackage">包名</label>
+                <input id="appConfigPackage" class="input" type="text" placeholder="com.xxx.xxx" />
+              </div>
+              <div class="row">
+                <label for="appConfigTitle">窗口标题（可选）</label>
+                <input id="appConfigTitle" class="input" type="text" placeholder="为空则启动时用应用名/包名" />
+              </div>
+              <div class="inline">
+                <div class="row">
+                  <label for="appConfigResolution">分辨率</label>
+                  <input id="appConfigResolution" class="input" type="text" placeholder="1224x2712" />
+                </div>
+                <div class="row">
+                  <label for="appConfigVbr">码率</label>
+                  <input id="appConfigVbr" class="input" type="text" placeholder="8M" />
+                </div>
+              </div>
+              <div class="inline">
+                <div class="row">
+                  <label for="appConfigFps">FPS</label>
+                  <input id="appConfigFps" class="input" type="text" placeholder="60" />
+                </div>
+                <div class="row">
+                  <label for="appConfigVcodec">编码</label>
+                  <select id="appConfigVcodec" class="select">
+                    <option value="">跟随全局默认</option>
+                    <option value="h264">h264</option>
+                    <option value="h265">h265</option>
+                    <option value="av1">av1</option>
+                  </select>
+                </div>
+              </div>
+              <div class="inline">
+                <button id="saveAppConfigBtn" class="btn secondary" type="button">保存该应用参数</button>
+                <button id="clearAppConfigBtn" class="btn danger" type="button">清除该应用参数</button>
+              </div>
+              <p class="hint">留空字段表示“使用全局默认参数”。</p>
+            </div>
+          </fieldset>
+
+          <p id="message" class="msg"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const STORAGE_KEY = "scrpy-ui-config-v3";
+        const APP_CONFIGS_KEY = "scrpy-ui-app-configs-v1";
+
+        const state = {
+          connected: false,
+          appList: [],
+          runningList: [],
+          timers: { connect: null, running: null },
+          appConfigs: {},
+          selectedPackage: "",
+          selectedName: "",
+        };
+
+        const el = {
+          deviceStatus: document.getElementById("deviceStatus"),
+          refreshAppListBtn: document.getElementById("refreshAppListBtn"),
+          stopAllBtn: document.getElementById("stopAllBtn"),
+          appSearch: document.getElementById("appSearch"),
+          runningSearch: document.getElementById("runningSearch"),
+          appList: document.getElementById("appList"),
+          runningList: document.getElementById("runningList"),
+
+          title: document.getElementById("title"),
+          packageName: document.getElementById("packageName"),
+          resolution: document.getElementById("resolution"),
+          vbr: document.getElementById("vbr"),
+          fps: document.getElementById("fps"),
+          vcodec: document.getElementById("vcodec"),
+          launchManualBtn: document.getElementById("launchManualBtn"),
+
+          selectedAppText: document.getElementById("selectedAppText"),
+          appConfigPackage: document.getElementById("appConfigPackage"),
+          appConfigTitle: document.getElementById("appConfigTitle"),
+          appConfigResolution: document.getElementById("appConfigResolution"),
+          appConfigVbr: document.getElementById("appConfigVbr"),
+          appConfigFps: document.getElementById("appConfigFps"),
+          appConfigVcodec: document.getElementById("appConfigVcodec"),
+          saveAppConfigBtn: document.getElementById("saveAppConfigBtn"),
+          clearAppConfigBtn: document.getElementById("clearAppConfigBtn"),
+
+          message: document.getElementById("message"),
+        };
+
+        const setMessage = (text = "", type = "") => {
+          el.message.textContent = text;
+          el.message.className = `msg ${type}`;
+        };
+
+        const escapeHTML = (str = "") =>
+          str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+        const setStatus = (text, status = "warning") => {
+          el.deviceStatus.textContent = text;
+          el.deviceStatus.className = `value ${status}`;
+        };
+
+        const fetchJSON = async (url, options) => {
+          const res = await fetch(url, options);
+          const isJson = (res.headers.get("content-type") || "").includes("application/json");
+          const data = isJson ? await res.json() : await res.text();
+          if (!res.ok) {
+            const msg = typeof data === "object" ? data.error || "Request failed" : String(data);
+            throw new Error(msg);
+          }
+          return data;
+        };
+
+        const isValidResolution = (v) => /^\d{2,5}x\d{2,5}$/.test(v);
+        const isValidVbr = (v) => /^\d{1,4}(K|M)?$/i.test(v);
+        const isValidFps = (v) => /^\d{1,3}$/.test(v) && Number(v) >= 1 && Number(v) <= 240;
+        const isValidCodec = (v) => ["h264", "h265", "av1"].includes(v);
+
+        const validateLaunchOptions = (opts) => {
+          if (!opts.packageName) throw new Error("包名不能为空");
+          if (!/^[a-zA-Z0-9._$]+$/.test(opts.packageName)) throw new Error("包名格式不合法");
+          if (!isValidResolution(opts.resolution)) throw new Error("分辨率格式错误，应为 1080x2400");
+          if (!isValidVbr(opts.vbr)) throw new Error("码率格式错误，应为 8M / 1024K / 8");
+          if (!isValidFps(opts.fps)) throw new Error("FPS 范围应为 1-240");
+          if (!isValidCodec(opts.vcodec)) throw new Error("编码参数无效");
+        };
+
+        const saveGlobalConfig = () => {
+          const config = {
+            title: el.title.value.trim(),
+            packageName: el.packageName.value.trim(),
+            resolution: el.resolution.value.trim(),
+            vbr: el.vbr.value.trim(),
+            fps: el.fps.value.trim(),
+            vcodec: el.vcodec.value,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        };
+
+        const loadGlobalConfig = () => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const c = JSON.parse(raw);
+            if (typeof c.title === "string") el.title.value = c.title;
+            if (typeof c.packageName === "string") el.packageName.value = c.packageName;
+            if (typeof c.resolution === "string" && c.resolution) el.resolution.value = c.resolution;
+            if (typeof c.vbr === "string" && c.vbr) el.vbr.value = c.vbr;
+            if (typeof c.fps === "string" && c.fps) el.fps.value = c.fps;
+            if (typeof c.vcodec === "string" && c.vcodec) el.vcodec.value = c.vcodec;
+          } catch {}
+        };
+
+        const loadAppConfigs = () => {
+          try {
+            const raw = localStorage.getItem(APP_CONFIGS_KEY);
+            state.appConfigs = raw ? JSON.parse(raw) || {} : {};
+          } catch {
+            state.appConfigs = {};
+          }
+        };
+
+        const saveAppConfigs = () => {
+          localStorage.setItem(APP_CONFIGS_KEY, JSON.stringify(state.appConfigs));
+        };
+
+        const bindGlobalAutoSave = () => {
+          [el.title, el.packageName, el.resolution, el.vbr, el.fps, el.vcodec].forEach((node) => {
+            node.addEventListener("input", saveGlobalConfig);
+            node.addEventListener("change", saveGlobalConfig);
+          });
+        };
+
+        const getAppConfig = (pkg) => state.appConfigs[pkg] || null;
+
+        const getLaunchOptions = (pkg, defaultName) => {
+          const appCfg = getAppConfig(pkg) || {};
+          const opts = {
+            packageName: pkg,
+            name: appCfg.title || defaultName || pkg,
+            resolution: appCfg.resolution || el.resolution.value.trim(),
+            vbr: appCfg.vbr || el.vbr.value.trim(),
+            fps: appCfg.fps || el.fps.value.trim(),
+            vcodec: appCfg.vcodec || el.vcodec.value,
+          };
+          validateLaunchOptions(opts);
+          return opts;
+        };
+
+        const selectAppForConfig = (pkg, name = "") => {
+          state.selectedPackage = pkg || "";
+          state.selectedName = name || "";
+          el.appConfigPackage.value = pkg || "";
+          el.selectedAppText.textContent = pkg ? `当前：${name || pkg}` : "未选择应用";
+
+          const cfg = getAppConfig(pkg) || {};
+          el.appConfigTitle.value = cfg.title || "";
+          el.appConfigResolution.value = cfg.resolution || "";
+          el.appConfigVbr.value = cfg.vbr || "";
+          el.appConfigFps.value = cfg.fps || "";
+          el.appConfigVcodec.value = cfg.vcodec || "";
+        };
+
+        const saveSelectedAppConfig = () => {
+          const pkg = el.appConfigPackage.value.trim();
+          if (!pkg) throw new Error("请先选择应用或输入包名");
+          if (!/^[a-zA-Z0-9._$]+$/.test(pkg)) throw new Error("包名格式不合法");
+
+          const cfg = {
+            title: el.appConfigTitle.value.trim(),
+            resolution: el.appConfigResolution.value.trim(),
+            vbr: el.appConfigVbr.value.trim(),
+            fps: el.appConfigFps.value.trim(),
+            vcodec: el.appConfigVcodec.value.trim(),
+          };
+
+          if (cfg.resolution && !isValidResolution(cfg.resolution)) throw new Error("应用分辨率格式错误");
+          if (cfg.vbr && !isValidVbr(cfg.vbr)) throw new Error("应用码率格式错误");
+          if (cfg.fps && !isValidFps(cfg.fps)) throw new Error("应用 FPS 范围应为 1-240");
+          if (cfg.vcodec && !isValidCodec(cfg.vcodec)) throw new Error("应用编码参数无效");
+
+          Object.keys(cfg).forEach((k) => {
+            if (!cfg[k]) delete cfg[k];
+          });
+
+          if (Object.keys(cfg).length === 0) {
+            delete state.appConfigs[pkg];
+          } else {
+            state.appConfigs[pkg] = cfg;
+          }
+
+          saveAppConfigs();
+          state.selectedPackage = pkg;
+          renderAppList();
+        };
+
+        const clearSelectedAppConfig = () => {
+          const pkg = el.appConfigPackage.value.trim();
+          if (!pkg) throw new Error("请先选择应用或输入包名");
+          delete state.appConfigs[pkg];
+          saveAppConfigs();
+          if (state.selectedPackage === pkg) {
+            selectAppForConfig(pkg, state.selectedName);
+          }
+          renderAppList();
+        };
+
+        const renderAppList = () => {
+          const kw = el.appSearch.value.trim().toLowerCase();
+          const list = kw
+            ? state.appList.filter((x) => x.name.toLowerCase().includes(kw) || x.packageName.toLowerCase().includes(kw))
+            : state.appList;
+
+          el.appList.innerHTML = list
+            .map((item) => {
+              const title = item.name.replace(/[-*]/g, "").trim();
+              const hasCfg = !!getAppConfig(item.packageName);
+
+              return `
+                <li class="list-item">
+                  <div class="item-main">
+                    <a href="#" class="item-title js-launch"
+                       data-package="${escapeHTML(item.packageName)}"
+                       data-name="${escapeHTML(title)}">
+                      ${escapeHTML(title || item.packageName)}
+                    </a>
+                    <div class="item-sub">${escapeHTML(item.packageName)}</div>
+                  </div>
+                  <div class="item-actions">
+                    <a href="#" class="badge js-config"
+                       data-package="${escapeHTML(item.packageName)}"
+                       data-name="${escapeHTML(title)}">
+                      ${hasCfg ? "已配置" : "配置参数"}
+                    </a>
+                  </div>
+                </li>
+              `;
+            })
+            .join("");
+        };
+
+        const renderRunningList = () => {
+          const kw = el.runningSearch.value.trim().toLowerCase();
+          const list = kw
+            ? state.runningList.filter(
+                (x) => x.name.toLowerCase().includes(kw) || x.packageName.toLowerCase().includes(kw),
+              )
+            : state.runningList;
+
+          el.runningList.innerHTML = list
+            .map(
+              (item) => `
+                <li class="list-item">
+                  <div class="item-main">
+                    <a href="#" class="item-title js-exit"
+                       data-package="${escapeHTML(item.packageName)}">
+                      ${escapeHTML(item.name || item.packageName)}
+                    </a>
+                    <div class="item-sub">${escapeHTML(item.packageName)}</div>
+                  </div>
+                  <div class="item-actions">
+                    <span class="badge">运行中</span>
+                  </div>
+                </li>
+              `,
+            )
+            .join("");
+        };
+
+        const getAppList = async () => {
+          const data = await fetchJSON("/api/appList");
+          state.appList = Array.isArray(data.list) ? data.list : [];
+          setStatus(data.device || "Connected", "green");
+          renderAppList();
+        };
+
+        const getRunningList = async () => {
+          if (!state.connected) return;
+          try {
+            const data = await fetchJSON("/api/runningList");
+            state.runningList = Array.isArray(data) ? data : [];
+            renderRunningList();
+          } catch (e) {
+            console.error(e);
+          } finally {
+            clearTimeout(state.timers.running);
+            state.timers.running = setTimeout(getRunningList, 1000);
+          }
+        };
+
+        const launchAppWithOptions = async (opts) => {
+          validateLaunchOptions(opts);
+          saveGlobalConfig();
+
+          const query = new URLSearchParams({
+            package: opts.packageName,
+            name: opts.name || opts.packageName,
+            resolution: opts.resolution,
+            vbr: opts.vbr,
+            fps: opts.fps,
+            vcodec: opts.vcodec,
+          });
+
+          await fetchJSON(`/api/launchApp?${query.toString()}`);
+        };
+
+        const exitApp = async (pkg) => {
+          if (!pkg) return;
+          await fetchJSON(`/api/exitApp?package=${encodeURIComponent(pkg)}`);
+        };
+
+        const stopAll = async () => {
+          const pkgs = state.runningList.map((x) => x.packageName);
+          for (const pkg of pkgs) {
+            try {
+              await exitApp(pkg);
+            } catch (e) {
+              console.warn("stop fail:", pkg, e.message);
+            }
+          }
+          setMessage("已请求关闭全部运行窗口", "ok");
+        };
+
+        const connectLoop = async () => {
+          try {
+            const res = await fetch("/api/connect");
+            const data = await ((res.headers.get("content-type") || "").includes("application/json")
+              ? res.json()
+              : Promise.resolve(null));
+
+            if (res.status === 200) {
+              if (!state.connected) {
+                state.connected = true;
+                const txt = data?.devices?.length ? `Connected (${data.devices.length} device)` : "Connected";
+                setStatus(txt, "green");
+                await getAppList();
+                getRunningList();
+              } else {
+                setStatus("Connected", "green");
+              }
+            } else {
+              state.connected = false;
+              state.appList = [];
+              state.runningList = [];
+              renderAppList();
+              renderRunningList();
+              setStatus("Disconnected", "red");
+            }
+          } catch (e) {
+            state.connected = false;
+            setStatus("Connect Error", "red");
+          } finally {
+            clearTimeout(state.timers.connect);
+            state.timers.connect = setTimeout(connectLoop, 1000);
+          }
+        };
+
+        document.addEventListener("click", async (e) => {
+          const launchNode = e.target.closest(".js-launch");
+          const exitNode = e.target.closest(".js-exit");
+          const configNode = e.target.closest(".js-config");
+
+          if (launchNode) {
+            e.preventDefault();
+            try {
+              const pkg = launchNode.dataset.package;
+              const name = launchNode.dataset.name;
+              setMessage("启动中...", "");
+              const opts = getLaunchOptions(pkg, name);
+              await launchAppWithOptions(opts);
+              setMessage(`启动请求已发送（${pkg}）`, "ok");
+            } catch (err) {
+              setMessage(err.message || "启动失败", "err");
+            }
+            return;
+          }
+
+          if (configNode) {
+            e.preventDefault();
+            selectAppForConfig(configNode.dataset.package, configNode.dataset.name);
+            setMessage("已载入该应用参数，可编辑并保存", "ok");
+            return;
+          }
+
+          if (exitNode) {
+            e.preventDefault();
+            try {
+              await exitApp(exitNode.dataset.package);
+              setMessage("关闭请求已发送", "ok");
+            } catch (err) {
+              setMessage(err.message || "关闭失败", "err");
+            }
+          }
+        });
+
+        el.launchManualBtn.addEventListener("click", async () => {
+          try {
+            setMessage("启动中...", "");
+            const pkg = el.packageName.value.trim();
+            const defaultName = el.title.value.trim() || pkg;
+            const opts = getLaunchOptions(pkg, defaultName);
+            await launchAppWithOptions(opts);
+            setMessage(`启动请求已发送（${pkg}）`, "ok");
+          } catch (err) {
+            setMessage(err.message || "启动失败", "err");
+          }
+        });
+
+        el.saveAppConfigBtn.addEventListener("click", () => {
+          try {
+            saveSelectedAppConfig();
+            setMessage("应用独立参数已保存", "ok");
+          } catch (err) {
+            setMessage(err.message || "保存失败", "err");
+          }
+        });
+
+        el.clearAppConfigBtn.addEventListener("click", () => {
+          try {
+            clearSelectedAppConfig();
+            setMessage("应用独立参数已清除，将使用全局默认参数", "ok");
+          } catch (err) {
+            setMessage(err.message || "清除失败", "err");
+          }
+        });
+
+        el.refreshAppListBtn.addEventListener("click", async () => {
+          try {
+            setMessage("刷新中...", "");
+            await getAppList();
+            setMessage("应用列表已刷新", "ok");
+          } catch (err) {
+            setMessage(err.message || "刷新失败", "err");
+          }
+        });
+
+        el.stopAllBtn.addEventListener("click", stopAll);
+        el.appSearch.addEventListener("input", renderAppList);
+        el.runningSearch.addEventListener("input", renderRunningList);
+
+        loadGlobalConfig();
+        loadAppConfigs();
+        bindGlobalAutoSave();
+        connectLoop();
+      })();
+    </script>
+  </body>
+</html>
