@@ -21,7 +21,7 @@ const SCRCPY_EXE = path.join(SCRCPY_DIR, "scrcpy.exe");
 const ADB_EXE = path.join(SCRCPY_DIR, "adb.exe");
 const INDEX_HTML = path.join(__dirname, "index.html");
 
-const runningList = new Map(); // packageName -> { name, spawn, startedAt }
+const runningList = new Map(); // packageName -> { name, spawn, startedAt,displayId }
 
 /** ------------------ utils ------------------ */
 const ok = (ctx, data = "ok") => {
@@ -65,6 +65,7 @@ const ensureBinExists = () => {
 const readIndexHtml = () => fs.readFileSync(INDEX_HTML, "utf-8");
 
 const forceStopLauncher = async () => {
+  return;
   try {
     await execFileAsync(ADB_EXE, ["shell", "am", "force-stop", "com.miui.home"], {
       windowsHide: true,
@@ -170,13 +171,13 @@ router.get("/api/launchApp", (ctx) => {
   // 不拼接字符串，全部参数数组传递，避免注入风险
   const args = [
     `--new-display=${resolution}`,
-    "-w",
+    "--stay-awake",
+    "--no-audio",
+    "--no-vd-system-decorations",
     `--window-title=${name}`,
     `--video-bit-rate=${vbr}`,
     `--video-codec=${vcodec}`,
     `--max-fps=${fps}`,
-    "--no-audio",
-    "--no-vd-system-decorations",
     `--start-app=${pkg}`,
   ];
 
@@ -189,6 +190,12 @@ router.get("/api/launchApp", (ctx) => {
 
     spawn.stdout.on("data", (buf) => {
       const text = String(buf || "").trim();
+      const match = text.match(/\(id=(\d+)\)/);
+      const displayId = match ? Number(match[1]) : null;
+      if (displayId != null) {
+        const item = runningList.get(pkg);
+        if (item) item.displayId = displayId;
+      }
       if (text) console.log(`[scrcpy:${pkg}] ${text}`);
     });
 
@@ -216,6 +223,7 @@ router.get("/api/launchApp", (ctx) => {
       name,
       spawn,
       startedAt: Date.now(),
+      displayId: null,
     });
 
     ok(ctx, { ok: true, package: pkg, name });
@@ -285,9 +293,68 @@ router.get("/api/connect", async (ctx) => {
 
 app.use(router.routes()).use(router.allowedMethods());
 
+const getDisplays = async function () {
+  const stdout = await adbShell(["dumpsys activity activities | grep mVisibleWindowsWithDisplayId"]);
+  const result = new Map();
+  // 先截取 mVisibleWindowsWithDisplayId:[ ... ] 内部内容（可选，但更稳）
+  const rootMatch = stdout.match(/mVisibleWindowsWithDisplayId:\[\s*(.*)\s*\]\s*$/);
+  const content = rootMatch ? rootMatch[1] : stdout;
+  // 匹配每个 Display{id}:[...]
+  const reg = /Display(\d+):\[(.*?)\]/g;
+  let m;
+  while ((m = reg.exec(content)) !== null) {
+    const displayId = Number(m[1]);
+    const rawList = m[2].trim();
+    // 按空白切分，过滤空字符串
+    const arr = rawList ? rawList.split(/\s+/).filter(Boolean) : [];
+    result.set(displayId, arr);
+  }
+  return result;
+};
+
+const adbShell = async (args, opts = {}) => {
+  const { stdout } = await execFileAsync(ADB_EXE, ["shell", ...args], {
+    cwd: SCRCPY_DIR,
+    windowsHide: true,
+    timeout: opts.timeout ?? 3000,
+    maxBuffer: 1024 * 1024 * 5,
+  });
+  return String(stdout || "");
+};
+
+const reconcileDisplaysAndCloseEmpty = async () => {
+  if (runningList.size === 0) return;
+  let displays;
+  try {
+    displays = await getDisplays(); // Map<displayId, string[]>
+  } catch (e) {
+    console.warn("[reconcileDisplays] getDisplays failed:", e.message);
+    return;
+  }
+  for (const [pkg, item] of runningList.entries()) {
+    const displayId = item.displayId;
+    // 还没拿到 displayId，先跳过
+    if (displayId == null) continue;
+    const arr = displays.get(displayId);
+    const isEmpty = !arr || arr.length === 0;
+    if (isEmpty) {
+      console.log(`[auto-close] package=${pkg}, displayId=${displayId}, reason=empty visible windows`);
+      try {
+        item.spawn.kill();
+      } catch (_) {}
+      runningList.delete(pkg);
+    }
+  }
+};
+
 /** ------------------ startup & shutdown ------------------ */
 try {
   ensureBinExists();
+  const displayWatchTimer = setInterval(() => {
+    reconcileDisplaysAndCloseEmpty().catch((e) => {
+      console.warn("[displayWatch] unexpected error:", e.message);
+    });
+  }, 2000);
 } catch (e) {
   console.error("[Startup Error]", e.message);
   process.exit(1);
@@ -304,6 +371,7 @@ const shutdown = (signal) => {
     console.log("HTTP server closed.");
     process.exit(0);
   });
+  clearInterval(displayWatchTimer);
   setTimeout(() => process.exit(1), 3000);
 };
 
