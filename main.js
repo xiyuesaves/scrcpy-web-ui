@@ -65,6 +65,7 @@ const ensureBinExists = () => {
 const readIndexHtml = () => fs.readFileSync(INDEX_HTML, "utf-8");
 
 const forceStopLauncher = async () => {
+  // 如果窗口出现问题
   return;
   try {
     await execFileAsync(ADB_EXE, ["shell", "am", "force-stop", "com.miui.home"], {
@@ -165,10 +166,8 @@ router.get("/api/launchApp", (ctx) => {
   if (!isValidFps(fps)) return fail(ctx, 400, "Invalid fps, expect 1-240");
   if (!isValidCodec(vcodec)) return fail(ctx, 400, "Invalid vcodec");
 
-  // 如果已运行，先关闭旧实例
   killRunningByPackage(pkg);
 
-  // 不拼接字符串，全部参数数组传递，避免注入风险
   const args = [
     `--new-display=${resolution}`,
     "--stay-awake",
